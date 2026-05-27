@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>¡Virus!</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #000;
+      overflow: hidden;
+    }
+    .cuadro {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background-color: #FFD700;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    .ojos {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+    .ojo {
+      width: 12px;
+      height: 12px;
+      background-color: #000;
+      border-radius: 50%;
+    }
+    .boca {
+      width: 40px;
+      height: 20px;
+      border: 3px solid #000;
+      border-top: none;
+      border-radius: 0 0 40px 40px;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    let cuadros = [];
+
+    function crearCuadro(x, y, dx, dy) {
+      const cuadro = document.createElement('div');
+      cuadro.className = 'cuadro';
+      cuadro.innerHTML = `
+        <div class="ojos">
+          <div class="ojo"></div>
+          <div class="ojo"></div>
+        </div>
+        <div class="boca"></div>
+      `;
+      cuadro.style.left = x + 'px';
+      cuadro.style.top = y + 'px';
+      document.body.appendChild(cuadro);
+      cuadros.push({el: cuadro, x, y, dx, dy});
+    }
+
+    // Primer cuadro
+    crearCuadro(0, 0, 5, 5);
+
+    function animar() {
+      cuadros.forEach(c => {
+        c.x += c.dx;
+        c.y += c.dy;
+        if (c.x < 0 || c.x > window.innerWidth - 100) c.dx = -c.dx;
+        if (c.y < 0 || c.y > window.innerHeight - 100) c.dy = -c.dy;
+        c.el.style.left = c.x + 'px';
+        c.el.style.top = c.y + 'px';
+      });
+      requestAnimationFrame(animar);
+    }
+    animar();
+
+    // Sonido de alarma - se activa al primer tap
+    const audio = new Audio('https://freesound.org/data/previews/78/78734__primejef__alarm.wav');
+    audio.loop = true;
+    let audioActivado = false;
+
+    document.addEventListener('click', () => {
+      if (!audioActivado) {
+        audio.play().catch(e => console.log("Error de audio:", e));
+        audioActivado = true;
+      }
+
+      for (let i = 0; i < 9; i++) {
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 100);
+        const dx = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4);
+        const dy = (Math.random() > 0.5 ? 1 : -1) * (3 + Math.random() * 4);
+        crearCuadro(x, y, dx, dy);
+      }
+    });
+  </script>
+</body>
+</html>
